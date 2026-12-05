@@ -1,25 +1,39 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 
 import {
+  AiFillStar,
   AiOutlineArrowRight,
+  AiOutlineClockCircle,
 } from "react-icons/ai";
 import { BsFillPlayFill } from "react-icons/bs";
 import { MdFavorite, MdOutlineFavorite } from "react-icons/md";
 
+import { useMovieRating, useWatchlistToggle } from "@/hooks/useAccountLists";
 import useFavoriteToggle from "@/hooks/useFavoriteToggle";
 import { useGetMovieFullDetailsByIdQuery } from "@/store/api/restApis";
 
 const Actions = ({ id }) => {
   const { data } = useGetMovieFullDetailsByIdQuery({ id });
   const { isFavorite, toggleFavorite } = useFavoriteToggle();
+  const { saved: inWatchlist, toggleWatchlist } = useWatchlistToggle(id);
+  const { rating, setRating, isRating } = useMovieRating(id);
   const saved = isFavorite(id);
 
   const videos = (data?.videos?.results ?? []).filter(
     (video) => video.site === "YouTube" && video.key
   );
   const trailer = videos.find((video) => video.type === "Trailer") ?? videos[0];
+
+  const ratingOptions = useMemo(() => {
+    const base = Array.from({ length: 10 }, (_, index) => index + 1);
+    if (rating > 0 && !base.includes(rating)) {
+      return [...base, rating].sort((a, b) => a - b);
+    }
+    return base;
+  }, [rating]);
 
   const playTrailer = () => {
     if (!trailer) return;
@@ -65,6 +79,50 @@ const Actions = ({ id }) => {
         )}
         {saved ? "Saved" : "Favorite"}
       </button>
+      <button
+        type="button"
+        onClick={toggleWatchlist}
+        aria-label={inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
+        aria-pressed={inWatchlist}
+        className={`inline-flex min-h-[48px] items-center gap-2 border px-5 text-sm font-semibold transition duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#51E5FF] ${
+          inWatchlist
+            ? "border-[#51E5FF] text-[#51E5FF]"
+            : "border-white/30 text-white hover:border-[#51E5FF] hover:text-[#51E5FF]"
+        }`}
+      >
+        <AiOutlineClockCircle size={18} aria-hidden="true" />
+        {inWatchlist ? "In watchlist" : "Watchlist"}
+      </button>
+      <div className="inline-flex min-h-[48px] items-center gap-2 border border-white/30 px-4 text-sm font-semibold text-white transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#51E5FF] focus-within:border-[#51E5FF]">
+        <AiFillStar
+          size={16}
+          aria-hidden="true"
+          className="text-[#51E5FF]"
+        />
+        <select
+          value={rating || ""}
+          onChange={(event) => setRating(event.target.value)}
+          disabled={isRating}
+          aria-label="Rate this movie"
+          className="cursor-pointer bg-transparent text-sm font-semibold text-white outline-none disabled:cursor-wait disabled:opacity-60 [&>option]:bg-[#04152d] [&>option]:text-white"
+        >
+          <option value="">Rate</option>
+          {ratingOptions.map((value) => (
+            <option key={value} value={value}>
+              {value} / 10
+            </option>
+          ))}
+        </select>
+        {rating > 0 && (
+          <button
+            type="button"
+            onClick={() => setRating(0)}
+            className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 transition-colors hover:text-[#F4442E]"
+          >
+            Clear
+          </button>
+        )}
+      </div>
     </div>
   );
 };

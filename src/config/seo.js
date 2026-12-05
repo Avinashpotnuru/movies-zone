@@ -1,34 +1,20 @@
 import { getCollection } from "@/config/collections";
 import { tmdbImageUrl } from "@/config/site";
+import { tmdbFetch } from "@/server/tmdb/client";
 
-const baseUrl = process.env.NEXT_PUBLIC_BACKEND_BASEURL;
-const apiKey = process.env.NEXT_PUBLIC_BACKEND_BASEURL_API_KEY;
-
-const retryDelay = (attempt) => 150 * (attempt + 1);
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const fetchJson = async (endpoint, attempt = 0) => {
-  if (!baseUrl || !apiKey) return null;
-
-  const retry = async () => {
-    if (attempt >= 2) return null;
-    await wait(retryDelay(attempt));
-    return fetchJson(endpoint, attempt + 1);
-  };
+// Accepts the historical "path?query" shape and delegates credentials,
+// retries, and error handling to the server-only TMDB client.
+const fetchJson = async (endpoint) => {
+  const [path, search] = String(endpoint).split("?");
 
   try {
-    const response = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`,
-      { headers: { authorization: `Bearer ${apiKey}` } }
-    );
-    if (!response.ok) {
-      return response.status >= 500 || response.status === 429
-        ? retry()
-        : null;
-    }
-    return await response.json();
+    return await tmdbFetch(path, {
+      query: search ? new URLSearchParams(search) : undefined,
+      // SEO metadata is used by statically generated pages; keep it cacheable.
+      cache: "force-cache",
+    });
   } catch {
-    return retry();
+    return null;
   }
 };
 

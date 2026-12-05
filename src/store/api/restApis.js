@@ -3,34 +3,16 @@
 
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-const baseUrl = process.env.NEXT_PUBLIC_BACKEND_BASEURL;
-const API_KEY = process.env.NEXT_PUBLIC_BACKEND_BASEURL_API_KEY;
+// Same-origin proxy: TMDB credentials stay on the server.
+const baseUrl = "/api/tmdb";
 
 const restApi = createApi({
   reducerPath: "restApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: baseUrl,
-
-    prepareHeaders: (headers) => {
-      headers.set("authorization", `Bearer ${API_KEY}`);
-
-      return headers;
-    },
+    baseUrl,
   }),
 
-  tagTypes: ["Favorites"],
-
   endpoints: (builder) => ({
-    addFavorites: builder.mutation({
-      query: (data) => ({
-        url: `account/20236627/favorite`,
-        method: "POST",
-
-        body: data,
-      }),
-      invalidatesTags: ["Favorites"],
-    }),
-
     getMovies: builder.query({
       query: (data) => `movie/${data.tab}?page=${data.pageId}`,
     }),
@@ -89,10 +71,6 @@ const restApi = createApi({
       query: (data) => `movie/${data.id}/images`,
     }),
 
-    getFavoriteMovies: builder.query({
-      query: () => `account/20236627/favorite/movies`,
-      providesTags: ["Favorites"],
-    }),
     getGenres: builder.query({
       query: () => `genre/movie/list`,
     }),
@@ -112,12 +90,10 @@ const restApi = createApi({
 });
 
 export const {
-  useAddFavoritesMutation,
   useGetMoviesQuery,
   useDiscoverMoviesQuery,
   useGetSearchMoviesQuery,
   useGetMovieImagesQuery,
-  useGetFavoriteMoviesQuery,
   useGetGenresQuery,
   useGetGenresMoviesQuery,
   useGetMovieFullDetailsByIdQuery,

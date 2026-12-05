@@ -2,6 +2,8 @@ import "@/styles/globals.css";
 
 import { Inter, Space_Grotesk } from "next/font/google";
 
+import { AuthProvider } from "@/components/AuthProvider";
+import AuthNotice from "@/components/AuthNotice";
 import Layout from "@/components/Layout";
 import { createMetadata } from "@/config/metadata";
 
@@ -38,7 +40,10 @@ export default function RootLayout({ children }) {
       <body
         className={`app-shell ${inter.variable} ${spaceGrotesk.variable}`}
       >
-        <Layout>{children}</Layout>
+        <AuthProvider>
+          <Layout>{children}</Layout>
+          <AuthNotice />
+        </AuthProvider>
       </body>
     </html>
   );

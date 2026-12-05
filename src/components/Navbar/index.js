@@ -9,12 +9,15 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AiOutlineArrowRight,
   AiOutlineClose,
+  AiOutlineLogout,
   AiOutlineMenu,
   AiOutlineSearch,
+  AiOutlineUser,
 } from "react-icons/ai";
 import { IoMdArrowDropdown, IoMdArrowDropup } from "react-icons/io";
 import { MdOutlineFavorite } from "react-icons/md";
 
+import { useAuth } from "@/components/AuthProvider";
 import { COLLECTION_LINKS } from "@/config/collections";
 import { POPULAR_GENRES } from "@/config/genres";
 
@@ -23,6 +26,138 @@ import OutsideClickHandlerWrapper from "../OutsideClickHandlerWrapper";
 const SearchOverlay = dynamic(() => import("../SearchOverlay"), {
   ssr: false,
 });
+
+const avatarSrc = (path) => {
+  const value = typeof path === "string" ? path.trim() : "";
+  return value.startsWith("/") ? `https://image.tmdb.org/t/p/w45${value}` : null;
+};
+
+const AccountAvatar = ({ account, size = 28 }) => {
+  const src = avatarSrc(account?.avatar);
+  const initial = (account?.name || account?.username || "?")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
+  if (!src) {
+    return (
+      <span
+        aria-hidden="true"
+        style={{ width: size, height: size }}
+        className="flex shrink-0 items-center justify-center rounded-full border border-[#51E5FF]/50 bg-[#51E5FF]/10 text-xs font-black text-[#51E5FF]"
+      >
+        {initial}
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      className="shrink-0 rounded-full object-cover ring-1 ring-[#51E5FF]/50"
+    />
+  );
+};
+
+const AccountControl = ({ onNavigate }) => {
+  const { status, account, login, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+
+  if (status === "loading") {
+    return (
+      <span
+        aria-hidden="true"
+        className="block h-10 w-10 animate-pulse border border-white/10 bg-white/[0.03] lg:h-11 lg:w-[150px]"
+      />
+    );
+  }
+
+  if (!account) {
+    return (
+      <button
+        type="button"
+        onClick={() => login()}
+        className="group flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300 transition-colors duration-200 hover:border-[#51E5FF]/60 hover:bg-[#51E5FF]/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#51E5FF] lg:h-11"
+      >
+        <AiOutlineUser
+          size={17}
+          aria-hidden="true"
+          className="shrink-0 text-[#51E5FF]"
+        />
+        <span className="hidden xl:inline">Login with TMDB</span>
+      </button>
+    );
+  }
+
+  const displayName = account.name || account.username || "TMDB account";
+
+  return (
+    <OutsideClickHandlerWrapper onOutsideClick={() => setOpen(false)}>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen((previous) => !previous)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          className="flex h-10 items-center gap-2 border border-white/15 bg-white/[0.03] px-2.5 text-slate-300 transition-colors duration-200 hover:border-[#51E5FF]/60 hover:bg-[#51E5FF]/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#51E5FF] lg:h-11"
+        >
+          <AccountAvatar account={account} />
+          <span className="hidden max-w-[110px] truncate text-[11px] font-bold uppercase tracking-[0.12em] xl:inline">
+            {displayName}
+          </span>
+          <IoMdArrowDropdown
+            size={16}
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {open && (
+          <div
+            role="menu"
+            className="absolute right-0 top-[calc(100%+18px)] z-50 w-64 border border-white/10 bg-[#0a1b31] p-4 shadow-2xl"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#51E5FF]">
+              Signed in with TMDB
+            </p>
+            <p className="mt-2 truncate text-sm font-bold text-white">
+              {displayName}
+            </p>
+            {account.username && (
+              <p className="truncate text-xs text-slate-500">
+                @{account.username}
+              </p>
+            )}
+            <div className="mt-4 space-y-1 border-t border-white/10 pt-3">
+              <Link
+                href="/favorite"
+                onClick={() => {
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+                className="flex min-h-[40px] items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-300 transition-colors hover:text-[#51E5FF]"
+              >
+                <MdOutlineFavorite size={15} aria-hidden="true" />
+                Your collection
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="flex min-h-[40px] w-full items-center gap-2 text-left text-xs font-bold uppercase tracking-[0.12em] text-slate-300 transition-colors hover:text-[#F4442E]"
+              >
+                <AiOutlineLogout size={15} aria-hidden="true" />
+                Sign out
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </OutsideClickHandlerWrapper>
+  );
+};
 
 const NavDropdown = ({ index, label, links, isOpen, onToggle, onClose, active }) => (
   <OutsideClickHandlerWrapper onOutsideClick={onClose}>
@@ -95,6 +230,7 @@ const NavDropdown = ({ index, label, links, isOpen, onToggle, onClose, active })
 const Navbar = () => {
   const router = useRouter();
   const path = usePathname();
+  const auth = useAuth();
 
   const [navOpen, setNavOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
@@ -271,6 +407,9 @@ const Navbar = () => {
                 ⌘ K
               </kbd>
             </button>
+            <div className="hidden lg:block">
+              <AccountControl onNavigate={closeAll} />
+            </div>
             <button
               type="button"
               onClick={() => setNavOpen((prev) => !prev)}
@@ -305,6 +444,66 @@ const Navbar = () => {
               aria-label="Mobile navigation"
               className="nav-enter mx-auto max-h-[calc(100vh-100px)] max-w-[1400px] overflow-y-auto overscroll-contain border border-white/10 bg-[#04152d] px-5 py-5 shadow-2xl"
             >
+              <div className="mb-4 border border-white/10 bg-[#0a1b31] p-4">
+                {auth.status === "loading" ? (
+                  <div
+                    aria-hidden="true"
+                    className="h-10 animate-pulse bg-white/[0.04]"
+                  />
+                ) : auth.authenticated ? (
+                  <>
+                    <div className="flex items-center gap-3">
+                      <AccountAvatar account={auth.account} size={38} />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-white">
+                          {auth.account?.name ||
+                            auth.account?.username ||
+                            "TMDB account"}
+                        </p>
+                        {auth.account?.username && (
+                          <p className="truncate text-xs text-slate-500">
+                            @{auth.account.username}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <Link
+                        href="/favorite"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          navigateAndClose("/favorite");
+                        }}
+                        className="flex min-h-[42px] items-center justify-center gap-2 border border-white/15 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300 transition-colors hover:border-[#51E5FF]/60 hover:text-white"
+                      >
+                        <MdOutlineFavorite size={14} aria-hidden="true" />
+                        Collection
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={auth.logout}
+                        className="flex min-h-[42px] items-center justify-center gap-2 border border-white/15 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300 transition-colors hover:border-[#F4442E]/60 hover:text-[#F4442E]"
+                      >
+                        <AiOutlineLogout size={14} aria-hidden="true" />
+                        Sign out
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeAll();
+                      auth.login();
+                    }}
+                    className="flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#51E5FF] px-4 text-[11px] font-bold uppercase tracking-[0.14em] text-[#04152d] transition-colors hover:bg-white"
+                  >
+                    <AiOutlineUser size={17} aria-hidden="true" />
+                    Login with TMDB
+                  </button>
+                )}
+              </div>
+
               <button
                 type="button"
                 onClick={openSearch}

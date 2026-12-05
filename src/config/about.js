@@ -17,7 +17,7 @@ export const ABOUT_FAQS = [
   {
     question: "Do I need an account to save favorites?",
     answer:
-      "You can add and remove favorites while browsing, but this build writes to a shared demo TMDB account rather than a personal one. That means your list is not private to you. Per-user accounts and private watchlists are on the roadmap.",
+      "Browsing and searching are always free, but saving favorites, watchlists and ratings requires signing in with your own TMDB account. Your lists are tied to that account and are private to you. Movies-Zone never stores your TMDB password.",
   },
   {
     question: "Do trailers open in a separate app?",

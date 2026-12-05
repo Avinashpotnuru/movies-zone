@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -9,16 +10,21 @@ import {
   useState,
 } from "react";
 
+import { useAuth } from "@/components/AuthProvider";
 import {
-  useAddFavoritesMutation,
-  useGetFavoriteMoviesQuery,
-} from "@/store/api/restApis";
+  useGetFavoritesQuery,
+  useSetFavoriteMutation,
+} from "@/store/api/accountApis";
 
 const FavoritesContext = createContext(null);
 
 const useFavoriteToggleState = () => {
-  const { data } = useGetFavoriteMoviesQuery();
-  const [addFavorite] = useAddFavoritesMutation();
+  const pathname = usePathname();
+  const { authenticated, login } = useAuth();
+  const { data } = useGetFavoritesQuery(undefined, {
+    skip: !authenticated,
+  });
+  const [setFavorite] = useSetFavoriteMutation();
 
   const [overrides, setOverrides] = useState({});
   const pendingRef = useRef(new Set());
@@ -59,6 +65,11 @@ const useFavoriteToggleState = () => {
   const toggleFavorite = useCallback(
     (id) => {
       if (id == null) return;
+      if (!authenticated) {
+        login(pathname);
+        return;
+      }
+
       const movieId = Number(id);
       if (!Number.isFinite(movieId)) return;
 
@@ -66,7 +77,7 @@ const useFavoriteToggleState = () => {
       pendingRef.current.add(movieId);
       setOverrides((previous) => ({ ...previous, [movieId]: next }));
 
-      addFavorite({
+      setFavorite({
         media_type: "movie",
         media_id: movieId,
         favorite: next,
@@ -84,12 +95,12 @@ const useFavoriteToggleState = () => {
           });
         });
     },
-    [addFavorite, favoriteIds]
+    [authenticated, login, pathname, setFavorite, favoriteIds]
   );
 
   return useMemo(
-    () => ({ isFavorite, toggleFavorite }),
-    [isFavorite, toggleFavorite]
+    () => ({ isFavorite, toggleFavorite, authenticated }),
+    [isFavorite, toggleFavorite, authenticated]
   );
 };
 

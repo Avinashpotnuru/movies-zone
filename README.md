@@ -36,7 +36,7 @@ A premium movie discovery app built with Next.js (App Router). Browse trending t
 - **Genre pages (`/category/[id]`)** — curated representative titles plus a browsable genre index.
 - **Regional specials (`/special/[page]`)** — Hindi, Telugu, Tamil, Malayalam, and Kannada feeds using the same filter stack, with the language locked and `with_origin_country=IN` forced. Pagination uses `p`; invalid slugs return `404`.
 - **Search** — debounced input (450 ms on the page, 300 ms in the overlay), URL-synced query, sorting, grid/list views, pagination, empty/error states, and a redesigned command overlay with quick searches and a compact mobile submit.
-- **Favorites (`/favorite`)** — reflects the actual saved TMDB account favorites through a shared `FavoritesProvider`, with honest disclosure in the About FAQ that the demo account is shared rather than private.
+- **Favorites (`/favorite`)** — private, per-user favorites and watchlist backed by the signed-in TMDB account, with Favorites/Watchlist tabs, search, sorting, and grid/list views. Anonymous visitors see a login panel instead of another person's data.
 - **About (`/about`)** — website information, pillars/stats, and an accessible FAQ accordion (single-open, first item open by default, `aria-expanded`, `aria-controls`, `role="region"`).
 - **Not-found (`/404`)** — an on-brand editorial 404 with an oversized numeral, inline search that routes to `/search-movies/[name]`, curated detours, and `noindex` SEO.
 - **Navigation** — input-like navbar search trigger with `⌘K`, mega-menu, mobile panel that fits the viewport, scrolls when tall, and closes on outside click, Escape, or link selection.
@@ -102,13 +102,13 @@ Captured from the running app at **1440 × 900** except the cast mobile view (**
 | `/` | Landing hero, genres, teaser library | Static |
 | `/about` | Website information and FAQ | Static |
 | `/movies` | Canonical movie library with URL filters | Static shell + client data |
-| `/movies/[id]` | Movie details, cast, videos, favorites | SSG + ISR |
+| `/movies/[id]` | Movie details, cast, videos, favorites, watchlist, rating | SSG + ISR |
 | `/cast/[id]` | Cast profile, filmography, photos | SSG + ISR |
 | `/category/[id]` | Genre collection | SSG + ISR |
 | `/special/[page]` | Hindi/Telugu/Tamil/Malayalam/Kannada feeds | SSG + ISR (3600 s) |
 | `/images/[id]` | Movie image gallery | SSG + ISR |
 | `/search-movies/[name]` | Search results, sorting, views, pagination | SSR |
-| `/favorite` | Saved favorites | Static shell + client data |
+| `/favorite` | Private favorites and watchlist | Static shell + client data |
 | `/404` | Not-found page | Static |
 
 ---
@@ -137,9 +137,11 @@ Filters are parsed from and written back to the query string, so any view can be
 
 ## Rendering & data flow
 
-- **Next.js 13.4 App Router.** Routes live in `src/app`; detail, cast, image, category, and special routes use `generateStaticParams` with ISR, while search reads `params`/`searchParams` per request.
+- **Next.js 13.5 App Router.** Routes live in `src/app`; detail, cast, image, category, and special routes use `generateStaticParams` with ISR, while search reads `params`/`searchParams` per request.
 - **Scoped API layer.** `src/components/ApiProvider` wraps only pages that need RTK Query. Redux is not mounted globally in the root layout; ordinary UI state uses `useState`.
-- **Favorites.** `FavoritesProvider` centralizes saved-favorite state so cards, detail pages, and `/favorite` stay in sync against the shared demo TMDB account.
+- **Server-only TMDB access.** Browser requests go to same-origin route handlers under `src/app/api`. The public read-only proxy at `/api/tmdb/[...path]` forwards an allowlist of discovery endpoints using the server-only application token. Per-user account routes live under `/api/account/*` and only accept a signed-in session.
+- **TMDB authentication.** `AuthProvider` loads the session from `/api/auth/tmdb/session`. Login creates a TMDB request token, sends the user to `themoviedb.org/authenticate/{token}` with a same-origin `redirect_to`, and the callback exchanges the approved token for a v3 `session_id`. That session credential is stored in an encrypted, `HttpOnly`, `Secure`, `SameSite=Lax` cookie (`TMDB_SESSION_SECRET`, AES-256-GCM) and never reaches client JavaScript. Account calls pass the `session_id` server-side, and the account ID used for them is always derived from that cookie — never from the client.
+- **Favorites, watchlist & ratings.** `FavoritesProvider` and the account hooks call `/api/account/favorites`, `/api/account/watchlist`, and `/api/account/ratings`, keeping movie cards, detail pages, and `/favorite` in sync per user. Anonymous actions redirect to TMDB login and return to the current page.
 - **Server-only SEO.** Dynamic routes import `src/config/seo.js` in server page components and `generateMetadata`, keeping API helpers out of the browser bundle; JSON-LD is rendered with `src/components/JsonLd`.
 - **Strict component boundaries.** Route shells, page headers, and detail heroes render on the server; only URL/filter/data-driven sections and interactive controls are client islands wrapped in `Suspense` with visible fallbacks.
 - **Images.** `next/image` with `unoptimized: true`, explicit `sizes`, TMDB CDN preconnect/dns-prefetch, and object-top crops for profile/gallery faces.
@@ -175,7 +177,7 @@ The About page combines `WebPage` and `FAQPage` schemas; movie and person routes
 
 ## Tech stack
 
-- Next.js 13.4.19 (App Router)
+- Next.js 13.5.11 (App Router)
 - React 18.2
 - Redux Toolkit + RTK Query (scoped via `ApiProvider`)
 - Tailwind CSS 3.3
@@ -218,16 +220,28 @@ cp .env.example .env.local
 ```
 
 ```env
-NEXT_PUBLIC_BACKEND_BASEURL=
-NEXT_PUBLIC_BACKEND_BASEURL_API_KEY=
+# Server-only TMDB credentials (never prefix with NEXT_PUBLIC_)
+TMDB_ACCESS_TOKEN=
+TMDB_API_KEY=
+TMDB_API_BASE_URL=https://api.themoviedb.org/3
+TMDB_SESSION_SECRET=
+
+# Optional SEO settings
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_TWITTER_HANDLE=
 ```
 
-- The first two point to the TMDB-backed API used by `src/store/api/restApis.js`.
+- `TMDB_ACCESS_TOKEN` is the recommended TMDB v4 API read access token. `TMDB_API_KEY` is an optional v3 fallback used only when the v4 token is empty.
+- `TMDB_API_BASE_URL` defaults to `https://api.themoviedb.org/3`.
+- `TMDB_SESSION_SECRET` encrypts the login cookie. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and keep it stable across deploys, or everyone is signed out.
 - `NEXT_PUBLIC_SITE_URL` builds canonical and social image URLs; it falls back to `http://localhost:3000`, so set it to the deployed URL on Netlify.
 - `NEXT_PUBLIC_TWITTER_HANDLE` is optional.
+- `NEXT_PUBLIC_BACKEND_BASEURL` and `NEXT_PUBLIC_BACKEND_BASEURL_API_KEY` are deprecated migration variables read only on the server. Remove them once the `TMDB_*` values are configured.
 - `.env.local` is gitignored. Do not overwrite the existing environment files when working in this repository.
+
+### TMDB login setup
+
+In your TMDB account settings, add an API application and set its authorization callback URL to `https://<your-domain>/api/auth/tmdb/callback` (use `http://localhost:3000/api/auth/tmdb/callback` for local testing). Login also sends this same URL as `redirect_to`, so it must match the deployed `NEXT_PUBLIC_SITE_URL` origin exactly. No secret is exposed to the browser: application credentials stay server-side and each visitor's TMDB session credential is stored only in the encrypted session cookie.
 
 ---
 
@@ -249,6 +263,7 @@ src/
 ├── components/
 │   ├── AboutContent/       # About page content and FAQ accordion
 │   ├── ApiProvider/        # Scoped RTK Query provider
+│   ├── AuthProvider/       # TMDB session context, login and logout
 │   ├── CastDetails/        # Cast hero, filmography, bio/photo modals
 │   ├── Footer/             # Compact responsive footer + portfolio credit
 │   ├── HeroBanner/         # Landing hero carousel
@@ -272,8 +287,11 @@ src/
 │   ├── cast/               # Cast profile route
 │   ├── images/             # Movie gallery route
 │   ├── about/              # About and FAQ route
-│   ├── favorite/           # Favorites route
+│   ├── favorite/           # Private favorites and watchlist route
 │   └── not-found.js        # Custom 404 route
+├── server/
+│   ├── auth/session.js     # Encrypted session cookie helpers
+│   └── tmdb/               # Server-only TMDB client and account helpers
 ├── config/
 │   ├── about.js            # About copy and FAQs
 │   ├── collections.js      # Regional specials config
@@ -281,10 +299,13 @@ src/
 │   ├── seo.js              # Server-only metadata helpers
 │   └── site.js             # Site constants and URL/JSON-LD helpers
 ├── hooks/
+│   ├── useAccountLists.js  # Watchlist and rating hooks
 │   ├── useDebounce.js
 │   ├── useFavoriteToggle.js  # FavoritesProvider
 │   └── useMovieFilters.js  # URL-synced filter state
-├── store/api/restApis.js   # RTK Query endpoints and param mapping
+├── store/api/
+│   ├── accountApis.js      # Per-user account RTK Query endpoints
+│   └── restApis.js         # Public TMDB RTK Query endpoints and param mapping
 ├── styles/globals.css
 └── utilities.js
 public/
@@ -303,7 +324,8 @@ public/
 - Browserlist/caniuse-lite warnings during `yarn build` are harmless.
 - `yarn build` kills a running dev server; restart with `yarn dev`.
 - `yarn.lock` is authoritative and `package-lock.json` is intentionally absent.
-- Favorites currently write to a shared demo TMDB account; this is disclosed in the About FAQ and should not be described as private per-user storage.
+- Favorites, watchlist, and ratings are private per signed-in TMDB user; public browsing stays available without an account. Never invent a demo/shared account or trust a client-supplied account ID.
+- TMDB application credentials, per-user session ids, and `TMDB_SESSION_SECRET` are server-only. Never prefix them with `NEXT_PUBLIC_` or log user credentials.
 
 ---
 

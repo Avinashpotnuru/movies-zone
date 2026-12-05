@@ -10,13 +10,17 @@ import {
   AiOutlineReload,
   AiOutlineSearch,
   AiOutlineUnorderedList,
+  AiOutlineUser,
 } from "react-icons/ai";
 import { MdFavorite, MdFavoriteBorder } from "react-icons/md";
 
+import { useAuth } from "@/components/AuthProvider";
 import {
-  useAddFavoritesMutation,
-  useGetFavoriteMoviesQuery,
-} from "@/store/api/restApis";
+  useGetFavoritesQuery,
+  useGetWatchlistQuery,
+  useSetFavoriteMutation,
+  useSetWatchlistMutation,
+} from "@/store/api/accountApis";
 import { backdropPath, imagePath } from "@/utilities";
 
 const SORTS = [
@@ -245,15 +249,37 @@ const LoadingGrid = () => (
   </div>
 );
 
+const LISTS = [
+  { value: "favorites", label: "Favorites" },
+  { value: "watchlist", label: "Watchlist" },
+];
+
 const Favorites = () => {
+  const { status, authenticated, login } = useAuth();
+  const [listType, setListType] = useState("favorites");
+
+  const favoritesQuery = useGetFavoritesQuery(undefined, {
+    skip: !authenticated || listType !== "favorites",
+  });
+  const watchlistQuery = useGetWatchlistQuery(undefined, {
+    skip: !authenticated || listType !== "watchlist",
+  });
   const { data, isLoading, isFetching, isError, refetch } =
-    useGetFavoriteMoviesQuery();
-  const [addFavorite] = useAddFavoritesMutation();
+    listType === "favorites" ? favoritesQuery : watchlistQuery;
+
+  const [setFavorite] = useSetFavoriteMutation();
+  const [setWatchlist] = useSetWatchlistMutation();
 
   const [hiddenIds, setHiddenIds] = useState([]);
   const [filter, setFilter] = useState("");
   const [sortBy, setSortBy] = useState("rating");
   const [view, setView] = useState("grid");
+
+  const selectList = (value) => {
+    setListType(value);
+    setHiddenIds([]);
+    setFilter("");
+  };
 
   const movies = useMemo(
     () =>
@@ -311,7 +337,21 @@ const Favorites = () => {
   const handleRemove = (id) => {
     if (!id) return;
     setHiddenIds((previous) => [...previous, id]);
-    addFavorite({ media_type: "movie", media_id: id, favorite: false })
+
+    const request =
+      listType === "favorites"
+        ? setFavorite({
+            media_type: "movie",
+            media_id: id,
+            favorite: false,
+          })
+        : setWatchlist({
+            media_type: "movie",
+            media_id: id,
+            watchlist: false,
+          });
+
+    request
       .unwrap()
       .catch(() =>
         setHiddenIds((previous) => previous.filter((item) => item !== id))
@@ -320,6 +360,7 @@ const Favorites = () => {
 
   const featured = visibleMovies[0];
   const total = data?.total_results ?? movies.length;
+  const isFavoritesList = listType === "favorites";
 
   return (
     <div className="bg-[#04152d]">
@@ -346,14 +387,41 @@ const Favorites = () => {
             </p>
           </div>
 
+          <div
+            role="tablist"
+            aria-label="Saved lists"
+            className="mt-6 inline-flex border border-white/15"
+          >
+            {LISTS.map((list) => (
+              <button
+                key={list.value}
+                type="button"
+                role="tab"
+                aria-selected={listType === list.value}
+                onClick={() => selectList(list.value)}
+                className={`min-h-[42px] px-5 text-[10px] font-bold uppercase tracking-[0.16em] transition-colors ${
+                  listType === list.value
+                    ? "bg-[#51E5FF] text-[#04152d]"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {list.label}
+              </button>
+            ))}
+          </div>
+
           <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
             <div>
               <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                Your <span className="text-[#51E5FF]">watchlist.</span>
+                Your{" "}
+                <span className="text-[#51E5FF]">
+                  {isFavoritesList ? "favorites." : "watchlist."}
+                </span>
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-400">
-                Every title you marked, kept in one place. Refine it, reorder it,
-                or remove what no longer belongs.
+                {isFavoritesList
+                  ? "Every title you marked, kept in one place. Refine it, reorder it, or remove what no longer belongs."
+                  : "Titles you plan to watch, kept separate from favorites. Move them, rate them, or clear them when you are done."}
               </p>
             </div>
 
@@ -391,7 +459,26 @@ const Favorites = () => {
         </div>
       </header>
 
-      {isLoading ? (
+      {status === "loading" ? (
+        <LoadingGrid />
+      ) : !authenticated ? (
+        <StatePanel
+          eyebrow="Personal collection"
+          title="Sign in to see your saved titles"
+          description="Favorites and watchlists are tied to your TMDB account. Log in with TMDB to keep your lists private and in sync."
+          icon={<MdFavoriteBorder size={34} />}
+          action={
+            <button
+              type="button"
+              onClick={() => login("/favorite")}
+              className="inline-flex min-h-[46px] items-center gap-2 bg-[#51E5FF] px-6 text-sm font-bold text-[#04152d] transition-colors hover:bg-white"
+            >
+              <AiOutlineUser size={17} aria-hidden="true" />
+              Login with TMDB
+            </button>
+          }
+        />
+      ) : isLoading ? (
         <LoadingGrid />
       ) : isError ? (
         <StatePanel
@@ -412,8 +499,12 @@ const Favorites = () => {
       ) : !movies.length ? (
         <StatePanel
           eyebrow="Empty shelf"
-          title="Nothing saved yet"
-          description="Tap the heart on any movie to add it here. Your saved titles will be waiting in this collection."
+          title={isFavoritesList ? "Nothing saved yet" : "Watchlist is empty"}
+          description={
+            isFavoritesList
+              ? "Tap the heart on any movie to add it here. Your saved titles will be waiting in this collection."
+              : "Use the watchlist button on any movie to plan what to watch next. Titles you add will appear here."
+          }
           icon={<MdFavoriteBorder size={34} />}
           action={
             <Link
