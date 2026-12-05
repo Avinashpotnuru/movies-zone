@@ -3,4 +3,4 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  NEXT_PUBLIC_SITE_URL = "https://avinashmovieszoneapp.netlify.app/"
+  NEXT_PUBLIC_SITE_URL = "https://movieszoneapp.netlify.app"

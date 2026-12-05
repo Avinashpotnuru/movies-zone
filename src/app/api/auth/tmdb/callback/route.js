@@ -9,12 +9,13 @@ import {
   sessionCookieOptions,
   sanitizeReturnTo,
 } from "@/server/auth/session";
+import { getPublicOrigin } from "@/server/auth/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const errorRedirect = (request, returnTo) => {
-  const target = new URL(sanitizeReturnTo(returnTo), request.url);
+  const target = new URL(sanitizeReturnTo(returnTo), getPublicOrigin(request));
   target.searchParams.set("auth", "error");
   const response = NextResponse.redirect(target);
   response.cookies.set(REQUEST_COOKIE, "", {
@@ -67,7 +68,7 @@ export async function GET(request) {
     };
 
     const response = NextResponse.redirect(
-      new URL(sanitizeReturnTo(state.returnTo), request.url)
+      new URL(sanitizeReturnTo(state.returnTo), getPublicOrigin(request))
     );
     response.cookies.set(SESSION_COOKIE, encrypt(session), sessionCookieOptions);
     response.cookies.set(REQUEST_COOKIE, "", {
@@ -77,6 +78,7 @@ export async function GET(request) {
 
     return response;
   } catch {
+    console.error("[tmdb-auth] Could not complete TMDB login.");
     return errorRedirect(request, state.returnTo);
   }
 }

@@ -243,6 +243,12 @@ NEXT_PUBLIC_TWITTER_HANDLE=
 
 In your TMDB account settings, add an API application and set its authorization callback URL to `https://<your-domain>/api/auth/tmdb/callback` (use `http://localhost:3000/api/auth/tmdb/callback` for local testing). Login also sends this same URL as `redirect_to`, so it must match the deployed `NEXT_PUBLIC_SITE_URL` origin exactly. No secret is exposed to the browser: application credentials stay server-side and each visitor's TMDB session credential is stored only in the encrypted session cookie.
 
+### Netlify deployment
+
+Add `TMDB_ACCESS_TOKEN` (recommended) and `TMDB_SESSION_SECRET` in **Site configuration → Environment variables**. Scope them to **Functions** (and **Builds** if you use them during the build) for **all deploy contexts** (Production, Deploy previews, and Branch deploys); a variable that only exists in Production will not be available to deploy-preview builds. Environment changes require a new deploy — trigger one after saving.
+
+Set `NEXT_PUBLIC_SITE_URL` to the site's primary URL, for example `https://movieszoneapp.netlify.app`. It is read at build time (from `netlify.toml` or the Netlify environment) and baked into the bundle, so redeploy after changing it. Login sends the browser to this origin before talking to TMDB so the `HttpOnly` login cookie and the TMDB callback stay on one host. Deploy-preview URLs redirect to this origin for authentication, and all session cookies stay scoped there.
+
 ---
 
 ## Scripts
