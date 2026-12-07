@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import { AiOutlineArrowLeft } from "react-icons/ai";
 
+import SmartImage from "@/components/SmartImage";
+
 import { backdropPath, imagePath } from "@/utilities";
 
 const Stat = ({ label, value, accent }) => (
@@ -20,7 +22,8 @@ const Stat = ({ label, value, accent }) => (
   </div>
 );
 
-const MovieDetailsHero = ({ id, meta, actionsSlot }) => {
+const MovieDetailsHero = ({ id, meta, actionsSlot, mediaType = "movie" }) => {
+  const isTv = mediaType === "tv";
   const backdropSrc = meta?.backdrop_path
     ? `${backdropPath}${meta.backdrop_path}`
     : "/backgroundImage.jpg";
@@ -58,7 +61,7 @@ const MovieDetailsHero = ({ id, meta, actionsSlot }) => {
             Back
           </Link>
           <span className="text-white/20">/</span>
-          <span>Movies</span>
+          <span>{isTv ? "TV" : "Movies"}</span>
           <span className="text-white/20">/</span>
           <span className="truncate text-[#51E5FF]">
             {meta?.title || "Details"}
@@ -67,32 +70,36 @@ const MovieDetailsHero = ({ id, meta, actionsSlot }) => {
 
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-end lg:gap-12 xl:grid-cols-[340px_minmax(0,1fr)]">
           <div className="relative hidden aspect-[2/3] overflow-hidden border border-white/20 bg-[#0a1b31] shadow-2xl shadow-black/50 sm:block">
-            <Image
+            <SmartImage
               src={posterSrc}
               alt={meta?.title ? `${meta.title} poster` : "Movie poster"}
               fill
               priority
               sizes="(max-width: 1024px) 150px, 340px"
               className="object-cover"
+              compact
+              label="Loading poster"
             />
           </div>
 
           <div className="min-w-0">
             <div className="float-left mr-4 mb-2 w-24 sm:hidden">
               <div className="relative aspect-[2/3] overflow-hidden border border-white/20 bg-[#0a1b31] shadow-xl shadow-black/50">
-                <Image
+                <SmartImage
                   src={posterSrc}
                   alt={meta?.title ? `${meta.title} poster` : "Movie poster"}
                   fill
                   priority
                   sizes="96px"
                   className="object-cover"
+                  compact
+                  label="Loading poster"
                 />
               </div>
             </div>
 
             <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#51E5FF]">
-              Feature film · {year}
+              {isTv ? "TV series" : "Feature film"} · {year}
             </p>
             <h1 className="mt-4 text-[clamp(1.75rem,6.5vw,2.25rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-white sm:text-[clamp(2rem,4.6vw,4rem)] sm:leading-[0.95]">
               {meta?.title || "Untitled"}
@@ -130,7 +137,7 @@ const MovieDetailsHero = ({ id, meta, actionsSlot }) => {
         <div className="mt-10 grid grid-cols-2 gap-y-4 border-t border-white/15 pt-5 sm:grid-cols-4">
           <Stat label="Rating" value={rating ? `${rating} / 10` : "—"} accent />
           <Stat label="Votes" value={votes} />
-          <Stat label="Runtime" value={`${Math.floor(runtime / 60)}h ${runtime % 60}m`} />
+          <Stat label={isTv ? "Episode run" : "Runtime"} value={runtime ? `${Math.floor(runtime / 60)}h ${runtime % 60}m` : "—"} />
           <Stat label="Status" value={meta?.status || "—"} />
         </div>
       </div>

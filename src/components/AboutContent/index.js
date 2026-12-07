@@ -40,7 +40,7 @@ const AboutContent = () => {
 
               <h1 className="mt-8 max-w-4xl text-[clamp(2.4rem,6vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-white">
                 A better way to find{" "}
-                <span className="text-[#51E5FF]">your next film.</span>
+                <span className="text-[#51E5FF]">your next film or show.</span>
               </h1>
 
               <p className="mt-8 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -55,6 +55,13 @@ const AboutContent = () => {
                   className="inline-flex min-h-[50px] items-center gap-2 bg-[#51E5FF] px-6 text-sm font-bold text-[#04152d] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-white active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#51E5FF]"
                 >
                   Explore the library
+                  <AiOutlineArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/tv"
+                  className="inline-flex min-h-[50px] items-center gap-2 border border-white/25 px-6 text-sm font-semibold text-white transition duration-200 ease-out hover:border-[#51E5FF] hover:text-[#51E5FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#51E5FF]"
+                >
+                  Explore TV
                   <AiOutlineArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <a
@@ -78,7 +85,7 @@ const AboutContent = () => {
               </p>
               <p className="mt-6 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
                 <span className="h-1.5 w-1.5 bg-[#F4442E]" />
-                Independent · Ad-free · Movie-first
+                Independent · Ad-free · Film & TV
               </p>
             </aside>
           </div>

@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
-import { useGetSearchMoviesQuery } from "@/store/api/restApis";
+import { useGetSearchMultiQuery } from "@/store/api/restApis";
 
 import LoadingRing from "@/components/LoadingRing";
 
@@ -17,12 +17,14 @@ const SearchResults = ({ term = "", page = 1 }) => {
   const ready = Boolean(term);
 
   const { data, isLoading, isFetching, isError, refetch } =
-    useGetSearchMoviesQuery(
+    useGetSearchMultiQuery(
       { searchInput: term, pageId: page },
       { skip: !ready }
     );
 
-  const movies = data?.results ?? [];
+  const movies = (data?.results ?? []).filter(
+    (item) => item.media_type === "movie" || item.media_type === "tv"
+  );
 
   const handlePageChange = (nextPage) => {
     const path = `/search-movies/${encodeURIComponent(term)}`;

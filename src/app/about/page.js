@@ -5,7 +5,7 @@ import { createMetadata } from "@/config/metadata";
 import { absoluteUrl } from "@/config/site";
 
 const ABOUT_DESCRIPTION =
-  "Learn why Movies-Zone exists, how our movie discovery tools work, and find quick answers about filters, favorites, trailers and regional collections.";
+  "Learn why Movies-Zone exists, how our movie and TV discovery tools work, and find quick answers about filters, favorites, trailers and regional collections.";
 
 export const metadata = createMetadata({
   title: "About",

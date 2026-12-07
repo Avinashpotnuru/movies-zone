@@ -1,6 +1,6 @@
 # Movies-Zone
 
-A premium movie discovery app built with Next.js (App Router). Browse trending titles, refine the catalog with TMDB-style URL filters, explore regional collections, open detailed movie and cast profiles, search the archive, save favorites, and read the site FAQ — all from one responsive, SEO-friendly app.
+A premium movie and TV discovery app built with Next.js (App Router). Browse trending titles and TV series, refine the catalog with TMDB-style URL filters, explore regional collections, open detailed movie/TV and cast profiles, search the archive, save favorites, and read the site FAQ — all from one responsive, SEO-friendly app.
 
 > **Yarn only.** Use `yarn install`, `yarn dev`, `yarn lint`, `yarn build`, and `yarn start`. `yarn.lock` is authoritative; do not use npm or reintroduce `package-lock.json`.
 
@@ -31,6 +31,8 @@ A premium movie discovery app built with Next.js (App Router). Browse trending t
 - **Landing page** — an always-rendered editorial hero with 10 autoplaying trending slides, smooth poster transitions, hover/focus pause, reduced-motion support, centered mobile dots/controls, genre explorer, and a compact teaser that sends readers to the canonical `/movies` library. Only the current and adjacent posters are mounted, so the longer carousel does not download ten images at once. No extra top padding or horizontal scrollbars.
 - **Movie library (`/movies`)** — the canonical browse page with TMDB-compatible filters, sort options, URL-persisted state, active filter chips, and shared pagination. Filter and genre tiles deliberately show no counts.
 - **Movie details (`/movies/[id]`)** — overview, key crew (one person per priority job first, `MAX_CREW = 8`), cast, similar titles, watch providers, favorite action, and inline trailers.
+- **TV library (`/tv`)** — browsable TV index with tabs for popular, top-rated, airing-today, and on-the-air series, poster grid, and pagination.
+- **TV details (`/tv/[id]`)** — series overview, series facts (first aired, seasons, episodes), cast, similar shows, watch providers, favorite action, and inline trailers.
 - **Cast profiles (`/cast/[id]`)** — biography, known-for credits, filterable/sortable filmography, crew work, social/external links, and a photo gallery with lightbox.
 - **Image galleries (`/images/[id]`)** — top-aligned `object-cover` tiles that keep faces visible and avoid blank side gutters.
 - **Genre pages (`/category/[id]`)** — curated representative titles plus a browsable genre index.
@@ -88,6 +90,10 @@ Captured from the running app at **1440 × 900** except the cast mobile view (**
     <td align="center"><b>About &amp; FAQ</b><br><a href="public/screenshots/10-about.png"><img src="public/screenshots/10-about.png" width="360" alt="About page with FAQ"></a></td>
   </tr>
   <tr>
+    <td align="center"><b>TV library</b><br><a href="public/screenshots/13-tv-library.png"><img src="public/screenshots/13-tv-library.png" width="360" alt="TV library page with series tabs"></a></td>
+    <td align="center"><b>TV details</b><br><a href="public/screenshots/14-tv-details.png"><img src="public/screenshots/14-tv-details.png" width="360" alt="TV details page with series facts"></a></td>
+  </tr>
+  <tr>
     <td align="center"><b>404</b><br><a href="public/screenshots/11-404.png"><img src="public/screenshots/11-404.png" width="360" alt="Not found page"></a></td>
     <td align="center"><b>Mobile cast profile</b><br><a href="public/screenshots/12-mobile-cast.png"><img src="public/screenshots/12-mobile-cast.png" width="200" alt="Cast profile on mobile"></a></td>
   </tr>
@@ -106,7 +112,9 @@ Captured from the running app at **1440 × 900** except the cast mobile view (**
 | `/cast/[id]` | Cast profile, filmography, photos | SSG + ISR |
 | `/category/[id]` | Genre collection | SSG + ISR |
 | `/special/[page]` | Hindi/Telugu/Tamil/Malayalam/Kannada feeds | SSG + ISR (3600 s) |
-| `/images/[id]` | Movie image gallery | SSG + ISR |
+| `/images/[id]` | Movie/TV image gallery | SSG + ISR |
+| `/tv` | TV library with tabs | Static shell + client data |
+| `/tv/[id]` | TV details, cast, videos, favorites, watchlist, rating | SSG + ISR |
 | `/search-movies/[name]` | Search results, sorting, views, pagination | SSR |
 | `/favorite` | Private favorites and watchlist | Static shell + client data |
 | `/404` | Not-found page | Static |
@@ -291,7 +299,8 @@ src/
 │   ├── category/           # Genre collection route
 │   ├── special/            # Regional collection route
 │   ├── cast/               # Cast profile route
-│   ├── images/             # Movie gallery route
+│   ├── images/             # Movie/TV gallery route
+│   ├── tv/                  # TV library and TV details routes
 │   ├── about/              # About and FAQ route
 │   ├── favorite/           # Private favorites and watchlist route
 │   └── not-found.js        # Custom 404 route

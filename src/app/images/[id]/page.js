@@ -1,6 +1,11 @@
 import ImagesComponent from "@/components/ImagesComponent";
 import JsonLd from "@/components/JsonLd";
-import { fetchMovieImagesSeoMeta, fetchMovieSeoMeta } from "@/config/seo";
+import {
+  fetchMovieImagesSeoMeta,
+  fetchMovieSeoMeta,
+  fetchTvImagesSeoMeta,
+  fetchTvSeoMeta,
+} from "@/config/seo";
 import { createMetadata } from "@/config/metadata";
 import { absoluteUrl, tmdbImageUrl, truncate } from "@/config/site";
 
@@ -8,13 +13,14 @@ export const dynamicParams = true;
 export const revalidate = 3600;
 
 const normalizeId = (value) => (Array.isArray(value) ? value[0] : value);
+const normalizeType = (value) => (Array.isArray(value) ? value[0] : value);
 
-const shapeMeta = (movie) =>
+const shapeMeta = (movie, isTv) =>
   movie
     ? {
-        title: movie.title || "",
+        title: isTv ? movie.name || "" : movie.title || "",
         overview: movie.overview || "",
-        release_date: movie.release_date || "",
+        release_date: isTv ? movie.first_air_date || "" : movie.release_date || "",
         poster_path: movie.poster_path || "",
         backdrop_path: movie.backdrop_path || "",
       }
@@ -52,38 +58,40 @@ export async function generateStaticParams() {
   return [];
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const id = normalizeId(params.id);
+  const isTv = normalizeType(searchParams?.type) === "tv";
   const [movie, imageData] = await Promise.all([
-    fetchMovieSeoMeta(id),
-    fetchMovieImagesSeoMeta(id),
+    isTv ? fetchTvSeoMeta(id) : fetchMovieSeoMeta(id),
+    isTv ? fetchTvImagesSeoMeta(id) : fetchMovieImagesSeoMeta(id),
   ]);
-  const meta = shapeMeta(movie);
+  const meta = shapeMeta(movie, isTv);
   const galleryImages = getImages(imageData).map((path) =>
     tmdbImageUrl(path, "w500")
   );
-  const title = meta?.title || "Movie gallery";
+  const title = meta?.title || (isTv ? "TV gallery" : "Movie gallery");
 
   return createMetadata({
     title: `${title} photos`,
     description: getDescription(meta, title),
-    path: `/images/${id}`,
+    path: isTv ? `/images/${id}?type=tv` : `/images/${id}`,
     image: getSeoImage(meta, galleryImages),
     imageAlt: `${title} artwork`,
     noindex: !meta,
   });
 }
 
-export default async function ImagesPage({ params }) {
+export default async function ImagesPage({ params, searchParams }) {
   const id = normalizeId(params.id);
+  const isTv = normalizeType(searchParams?.type) === "tv";
   const [movie, imageData] = await Promise.all([
-    fetchMovieSeoMeta(id),
-    fetchMovieImagesSeoMeta(id),
+    isTv ? fetchTvSeoMeta(id) : fetchMovieSeoMeta(id),
+    isTv ? fetchTvImagesSeoMeta(id) : fetchMovieImagesSeoMeta(id),
   ]);
-  const meta = shapeMeta(movie);
+  const meta = shapeMeta(movie, isTv);
   const images = getImages(imageData);
   const { backdrops, posters } = getGalleryData(imageData);
-  const title = meta?.title || "Movie gallery";
+  const title = meta?.title || (isTv ? "TV gallery" : "Movie gallery");
   const galleryImages = images.map((path) => tmdbImageUrl(path, "w500"));
   const description = getDescription(meta, title);
 
@@ -92,7 +100,7 @@ export default async function ImagesPage({ params }) {
     "@type": "ImageGallery",
     name: `${title} photos`,
     description,
-    url: absoluteUrl(`/images/${id}`),
+    url: absoluteUrl(isTv ? `/images/${id}?type=tv` : `/images/${id}`),
     image: galleryImages.length
       ? galleryImages.map((path) => absoluteUrl(path))
       : undefined,
@@ -106,6 +114,7 @@ export default async function ImagesPage({ params }) {
         meta={meta}
         backdrops={backdrops}
         posters={posters}
+        mediaType={isTv ? "tv" : "movie"}
       />
     </>
   );

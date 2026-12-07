@@ -14,11 +14,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   const params = request.nextUrl.searchParams;
+  const mediaType = toMediaType(params.get("type") || params.get("media_type"));
 
   try {
     const data = await accountFetch(
       request,
-      (accountId) => `account/${accountId}/favorite/movies`,
+      (accountId) => `account/${accountId}/favorite/${mediaType === "tv" ? "tv" : "movies"}`,
       {
         query: {
           page: toPage(params.get("page")),

@@ -13,13 +13,19 @@ import { MdFavorite, MdOutlineFavorite } from "react-icons/md";
 
 import { useMovieRating, useWatchlistToggle } from "@/hooks/useAccountLists";
 import useFavoriteToggle from "@/hooks/useFavoriteToggle";
-import { useGetMovieFullDetailsByIdQuery } from "@/store/api/restApis";
+import {
+  useGetMovieFullDetailsByIdQuery,
+  useGetTvFullDetailsByIdQuery,
+} from "@/store/api/restApis";
 
-const Actions = ({ id }) => {
-  const { data } = useGetMovieFullDetailsByIdQuery({ id });
+const Actions = ({ id, mediaType = "movie" }) => {
+  const isTv = mediaType === "tv";
+  const movieQuery = useGetMovieFullDetailsByIdQuery({ id }, { skip: isTv });
+  const tvQuery = useGetTvFullDetailsByIdQuery({ id }, { skip: !isTv });
+  const data = isTv ? tvQuery.data : movieQuery.data;
   const { isFavorite, toggleFavorite } = useFavoriteToggle();
-  const { saved: inWatchlist, toggleWatchlist } = useWatchlistToggle(id);
-  const { rating, setRating, isRating } = useMovieRating(id);
+  const { saved: inWatchlist, toggleWatchlist } = useWatchlistToggle(id, mediaType);
+  const { rating, setRating, isRating } = useMovieRating(id, mediaType);
   const saved = isFavorite(id);
 
   const videos = (data?.videos?.results ?? []).filter(
@@ -55,7 +61,7 @@ const Actions = ({ id }) => {
         </button>
       )}
       <Link
-        href={`/images/${id}`}
+        href={`/images/${id}${isTv ? "?type=tv" : ""}`}
         className="inline-flex min-h-[48px] items-center gap-2 border border-white/30 px-6 text-sm font-semibold text-white transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#51E5FF] hover:text-[#51E5FF] active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
         More images
@@ -103,7 +109,7 @@ const Actions = ({ id }) => {
           value={rating || ""}
           onChange={(event) => setRating(event.target.value)}
           disabled={isRating}
-          aria-label="Rate this movie"
+          aria-label={isTv ? "Rate this TV show" : "Rate this movie"}
           className="cursor-pointer bg-transparent text-sm font-semibold text-white outline-none disabled:cursor-wait disabled:opacity-60 [&>option]:bg-[#04152d] [&>option]:text-white"
         >
           <option value="">Rate</option>

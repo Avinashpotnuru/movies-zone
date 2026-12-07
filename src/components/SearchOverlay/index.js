@@ -10,7 +10,7 @@ import {
 } from "react-icons/ai";
 
 import useDebounce from "@/hooks/useDebounce";
-import { useGetSearchMoviesQuery } from "@/store/api/restApis";
+import { useGetSearchMultiQuery } from "@/store/api/restApis";
 
 import ApiProvider from "../ApiProvider";
 import SearchTabComponent from "../SearchTabComponent";
@@ -27,11 +27,13 @@ const SearchOverlayContent = ({ onClose }) => {
   const debouncedSearch = useDebounce(searchInput, 300);
   const hasQuery = Boolean(searchInput.trim());
 
-  const { data } = useGetSearchMoviesQuery(
+  const { data } = useGetSearchMultiQuery(
     { searchInput: debouncedSearch },
     { skip: !debouncedSearch.trim() }
   );
-  const suggestions = data?.results?.slice(0, 6) ?? [];
+  const suggestions = (data?.results ?? [])
+    .filter((item) => item.media_type === "movie" || item.media_type === "tv")
+    .slice(0, 6);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -74,7 +76,7 @@ const SearchOverlayContent = ({ onClose }) => {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search movies"
+        aria-label="Search movies and TV"
         className="nav-enter relative w-full max-w-3xl border border-white/15 bg-[#061a31] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)]"
       >
         <span
@@ -93,7 +95,7 @@ const SearchOverlayContent = ({ onClose }) => {
               Search / Archive
             </p>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              Find a film.
+              Find a film or show.
             </h2>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -125,7 +127,7 @@ const SearchOverlayContent = ({ onClose }) => {
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Search by title…"
-              aria-label="Search movies"
+              aria-label="Search movies and TV"
               className="h-11 min-w-0 flex-1 bg-transparent text-base text-white placeholder:text-slate-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden sm:h-12 sm:text-lg"
             />
             {hasQuery && (
@@ -165,7 +167,7 @@ const SearchOverlayContent = ({ onClose }) => {
                 </p>
                 {suggestions.map((movie) => (
                   <SearchTabComponent
-                    key={movie.id}
+                    key={`${movie.media_type}-${movie.id}`}
                     {...movie}
                     onSelect={selectSuggestion}
                   />
@@ -205,7 +207,7 @@ const SearchOverlayContent = ({ onClose }) => {
                 ))}
               </div>
               <p className="mt-6 text-xs text-slate-500">
-                Start typing to see live suggestions from the movie library.
+                Start typing to see live suggestions from the movie and TV library.
               </p>
             </div>
           )}

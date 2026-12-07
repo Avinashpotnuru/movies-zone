@@ -90,6 +90,35 @@ body {
     }
 }
 
+/* Image loading placeholders */
+.frame-shimmer {
+    animation: frame-shimmer 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.frame-progress {
+    animation: frame-progress 1.7s ease-in-out infinite;
+}
+
+@keyframes frame-shimmer {
+    0% {
+        transform: translateX(0) skewX(-16deg);
+    }
+
+    100% {
+        transform: translateX(300%) skewX(-16deg);
+    }
+}
+
+@keyframes frame-progress {
+    0% {
+        transform: translateX(-110%);
+    }
+
+    100% {
+        transform: translateX(410%);
+    }
+}
+
 /* Mobile navigation */
 .nav-enter {
     animation: nav-drop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;

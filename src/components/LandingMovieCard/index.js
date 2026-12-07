@@ -1,10 +1,10 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 
 import { AiFillStar } from "react-icons/ai";
 import { MdFavorite, MdOutlineFavorite } from "react-icons/md";
 
+import SmartImage from "@/components/SmartImage";
 import useFavoriteToggle from "@/hooks/useFavoriteToggle";
 import { imagePath } from "@/utilities";
 
@@ -27,7 +27,7 @@ const LandingMovieCard = ({
     <article className="group relative border border-white/10 bg-[#0a1b31] transition-colors duration-300 hover:border-[#51E5FF]/50">
       <Link href={href} className="block">
         <div className="relative aspect-[4/5] overflow-hidden bg-[#04152d]">
-          <Image
+          <SmartImage
             src={poster_path ? `${imagePath}${poster_path}` : "/noimage.png"}
             alt={title ? `${title} poster` : "Movie poster"}
             fill
@@ -37,6 +37,8 @@ const LandingMovieCard = ({
                 : "(max-width: 640px) 33vw, (max-width: 1280px) 22vw, 18vw"
             }
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            compact
+            label="Loading poster"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#04152d] via-transparent to-transparent opacity-80" />
 

@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import SmartImage from "@/components/SmartImage";
 import Link from "next/link";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,7 +12,10 @@ import {
 } from "react-icons/ai";
 import { BsFillPlayFill } from "react-icons/bs";
 
-import { useGetMovieFullDetailsByIdQuery } from "@/store/api/restApis";
+import {
+  useGetMovieFullDetailsByIdQuery,
+  useGetTvFullDetailsByIdQuery,
+} from "@/store/api/restApis";
 import { imagePath } from "@/utilities";
 
 import CastCard from "../CastCard";
@@ -326,22 +329,29 @@ const VideoModal = ({ video, onClose }) => {
   );
 };
 
-const SimilarCard = ({ movie }) => (
+const SimilarCard = ({ movie, mediaType = "movie" }) => {
+  const title = movie.title || movie.name || "";
+  const date = movie.release_date || movie.first_air_date;
+  const href = `/${mediaType === "tv" ? "tv" : "movies"}/${movie.id}`;
+
+  return (
   <Link
-    href={`/movies/${movie.id}`}
+    href={href}
     className="group block border border-white/10 bg-[#0a1b31] transition-colors duration-300 hover:border-[#51E5FF]/50"
   >
     <div className="relative aspect-[2/3] overflow-hidden bg-[#04152d]">
-      <Image
+      <SmartImage
         src={
           movie.poster_path
             ? `${imagePath}${movie.poster_path}`
             : "/noimage.png"
         }
-        alt={movie.title ? `${movie.title} poster` : ""}
+        alt={title ? `${title} poster` : ""}
         fill
         sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        compact
+        label="Loading poster"
       />
       {movie.vote_average > 0 && (
         <span className="absolute right-2 top-2 inline-flex items-center gap-1 bg-[#04152d]/90 px-2 py-1 text-[11px] font-bold text-[#51E5FF] tabular-nums">
@@ -352,27 +362,34 @@ const SimilarCard = ({ movie }) => (
     </div>
     <div className="p-2.5">
       <h3
-        title={movie.title}
+        title={title}
         className="line-clamp-1 text-xs font-bold leading-snug text-white transition-colors group-hover:text-[#51E5FF]"
       >
-        {movie.title}
+        {title}
       </h3>
       <p className="mt-1 text-[11px] text-slate-500 tabular-nums">
-        {movie.release_date?.slice(0, 4) ?? "—"}
+        {date?.slice(0, 4) ?? "—"}
       </p>
     </div>
   </Link>
-);
+  );
+};
 
-const MovieDetails = ({ id }) => {
+const MovieDetails = ({ id, mediaType = "movie" }) => {
+  const isTv = mediaType === "tv";
   const [activeVideo, setActiveVideo] = useState(null);
   const closeVideo = useCallback(() => setActiveVideo(null), []);
   const ready = Boolean(id);
 
-  const { data, isLoading, isError } = useGetMovieFullDetailsByIdQuery(
+  const movieQuery = useGetMovieFullDetailsByIdQuery(
     { id },
-    { skip: !ready }
+    { skip: !ready || isTv }
   );
+  const tvQuery = useGetTvFullDetailsByIdQuery(
+    { id },
+    { skip: !ready || !isTv }
+  );
+  const { data, isLoading, isError } = isTv ? tvQuery : movieQuery;
 
   useEffect(() => {
     const onPlay = (event) => setActiveVideo(event.detail);
@@ -421,12 +438,15 @@ const MovieDetails = ({ id }) => {
     : videos;
 
   const similar = data.similar?.results?.slice(0, MAX_SIMILAR) ?? [];
-  const releaseDate = formatDate(data.release_date);
-  const originalTitle = data.original_title || data.title || "—";
+  const releaseDate = formatDate(data.release_date || data.first_air_date);
+  const originalTitle =
+    data.original_title || data.original_name || data.title || data.name || "—";
   const language = formatLanguage(data.original_language);
   const budget = formatMoney(data.budget);
   const revenue = formatMoney(data.revenue);
   const homepage = homepageInfo(data.homepage);
+  const seasons = data.number_of_seasons ?? 0;
+  const episodes = data.number_of_episodes ?? 0;
   const companies = [
     ...new Set(
       (data.production_companies ?? [])
@@ -441,16 +461,25 @@ const MovieDetails = ({ id }) => {
         <div className="mx-auto max-w-[1400px] px-5 py-12 sm:px-8 lg:px-12 lg:py-14">
           <SectionHeading
             eyebrow="04 / Archive"
-            title="Film facts"
+            title={isTv ? "Series facts" : "Film facts"}
             description="The details that round out this title."
           />
 
           <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-6 border-t border-white/10 pt-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Fact label="Release date" value={releaseDate} />
+            <Fact label={isTv ? "First aired" : "Release date"} value={releaseDate} />
             <Fact label="Original title" value={originalTitle} />
             <Fact label="Original language" value={language} />
-            <Fact label="Budget" value={budget} />
-            <Fact label="Revenue" value={revenue} />
+            {isTv ? (
+              <>
+                <Fact label="Seasons" value={seasons || "—"} />
+                <Fact label="Episodes" value={episodes || "—"} />
+              </>
+            ) : (
+              <>
+                <Fact label="Budget" value={budget} />
+                <Fact label="Revenue" value={revenue} />
+              </>
+            )}
             <Fact label="Homepage" value={homepage.label} href={homepage.href} />
           </div>
 
@@ -649,12 +678,12 @@ const MovieDetails = ({ id }) => {
         {similar.length ? (
           <div className="mt-9 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {similar.map((movie) => (
-              <SimilarCard key={movie.id} movie={movie} />
+              <SimilarCard key={movie.id} movie={movie} mediaType={mediaType} />
             ))}
           </div>
         ) : (
           <p className="mt-8 text-sm text-slate-400">
-            No similar movies are available right now.
+            No similar titles are available right now.
           </p>
         )}
       </section>
