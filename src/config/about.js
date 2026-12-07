@@ -2,12 +2,17 @@ export const ABOUT_FAQS = [
   {
     question: "What exactly is Movies-Zone?",
     answer:
-      "Movies-Zone is a movie discovery library. You can browse trending, popular, top-rated and upcoming films, refine the catalog with TMDB-style filters, jump into curated regional collections, and keep a watchlist — all without leaving the site.",
+      "Movies-Zone is a movie and TV discovery library. You can browse trending, popular, top-rated and upcoming films and TV series, refine the catalog with TMDB-style filters, jump into curated regional collections, and keep a watchlist — all without leaving the site.",
   },
   {
-    question: "Where do the movie details and images come from?",
+    question: "Where do the movie and TV details and images come from?",
     answer:
-      "Titles, artwork, synopses, ratings, cast details and video metadata come from The Movie Database (TMDB). We use their API for discovery and their image CDN for posters and backdrops. Movies-Zone is not affiliated with or endorsed by TMDB.",
+      "Titles, artwork, synopses, ratings, cast details and video metadata come from The Movie Database (TMDB). We use their API for discovery and their image CDN for posters and backdrops for films and TV series. Movies-Zone is not affiliated with or endorsed by TMDB.",
+  },
+  {
+    question: "Do you cover TV series too?",
+    answer:
+      "Yes. The library now includes TV series alongside films. You can browse the TV index, open a series for cast, trailers, artwork and similar titles, and save TV favorites, watchlists and ratings with the same TMDB account flow.",
   },
   {
     question: "Is Movies-Zone free to use?",

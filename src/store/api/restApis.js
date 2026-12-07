@@ -17,6 +17,11 @@ const restApi = createApi({
       query: (data) => `movie/${data.tab}?page=${data.pageId}`,
     }),
 
+    getTvList: builder.query({
+      query: (data = {}) =>
+        `tv/${data.tab || "popular"}?page=${data.page || 1}&language=en-US`,
+    }),
+
     discoverMovies: builder.query({
       query: (filters = {}) => {
         const params = new URLSearchParams({
@@ -60,6 +65,11 @@ const restApi = createApi({
         `movie/${data.id}?append_to_response=credits,similar,videos`,
     }),
 
+    getTvFullDetailsById: builder.query({
+      query: (data) =>
+        `tv/${data.id}?append_to_response=credits,similar,videos`,
+    }),
+
     getSearchMovies: builder.query({
       query: (data) =>
         `search/movie?query=${encodeURIComponent(
@@ -67,8 +77,19 @@ const restApi = createApi({
         )}&include_adult=false&page=${data.pageId || 1}`,
     }),
 
+    getSearchMulti: builder.query({
+      query: (data) =>
+        `search/multi?query=${encodeURIComponent(
+          data.searchInput || ""
+        )}&include_adult=false&page=${data.pageId || 1}`,
+    }),
+
     getMovieImages: builder.query({
       query: (data) => `movie/${data.id}/images`,
+    }),
+
+    getTvImages: builder.query({
+      query: (data) => `tv/${data.id}/images`,
     }),
 
     getGenres: builder.query({
@@ -91,12 +112,16 @@ const restApi = createApi({
 
 export const {
   useGetMoviesQuery,
+  useGetTvListQuery,
   useDiscoverMoviesQuery,
   useGetSearchMoviesQuery,
+  useGetSearchMultiQuery,
   useGetMovieImagesQuery,
+  useGetTvImagesQuery,
   useGetGenresQuery,
   useGetGenresMoviesQuery,
   useGetMovieFullDetailsByIdQuery,
+  useGetTvFullDetailsByIdQuery,
   useGetTrendingMoviesQuery,
   useGetCastFullDetailsQuery,
 } = restApi;

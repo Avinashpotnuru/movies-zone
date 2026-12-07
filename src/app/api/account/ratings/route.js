@@ -24,11 +24,12 @@ const isValidRating = (value) => {
 
 export async function GET(request) {
   const params = request.nextUrl.searchParams;
+  const mediaType = toMediaType(params.get("type") || params.get("media_type"));
 
   try {
     const data = await accountFetch(
       request,
-      (accountId) => `account/${accountId}/rated/movies`,
+      (accountId) => `account/${accountId}/rated/${mediaType === "tv" ? "tv" : "movies"}`,
       {
         query: {
           page: toPage(params.get("page")),

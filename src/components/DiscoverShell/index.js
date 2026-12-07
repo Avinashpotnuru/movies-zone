@@ -11,6 +11,8 @@ import {
 
 import { backdropPath, imagePath } from "@/utilities";
 
+import SmartImage from "@/components/SmartImage";
+
 export const Stat = ({ label, value, accent, inline }) => (
   <div
     className={inline ? "" : "border-l border-white/10 px-4 first:border-l-0 first:pl-0"}
@@ -36,7 +38,7 @@ export const FeaturedMovie = ({ movie, label }) => {
       href={`/movies/${movie.id}`}
       className="group relative block aspect-[16/10] overflow-hidden border border-white/20 bg-[#0a1b31] transition-colors hover:border-[#51E5FF]/60"
     >
-      <Image
+      <SmartImage
         src={
           movie.backdrop_path
             ? `${backdropPath}${movie.backdrop_path}`
@@ -46,6 +48,8 @@ export const FeaturedMovie = ({ movie, label }) => {
         fill
         sizes="(max-width: 1024px) 100vw, 50vw"
         className="object-cover opacity-75 transition-transform duration-700 ease-out group-hover:scale-105"
+        compact
+        label="Loading artwork"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#04152d] via-[#04152d]/50 to-transparent" />
 

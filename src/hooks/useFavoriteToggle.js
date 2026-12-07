@@ -18,10 +18,10 @@ import {
 
 const FavoritesContext = createContext(null);
 
-const useFavoriteToggleState = () => {
+const useFavoriteToggleState = (mediaType = "movie") => {
   const pathname = usePathname();
   const { authenticated, login } = useAuth();
-  const { data } = useGetFavoritesQuery(undefined, {
+  const { data } = useGetFavoritesQuery({ type: mediaType }, {
     skip: !authenticated,
   });
   const [setFavorite] = useSetFavoriteMutation();
@@ -78,7 +78,7 @@ const useFavoriteToggleState = () => {
       setOverrides((previous) => ({ ...previous, [movieId]: next }));
 
       setFavorite({
-        media_type: "movie",
+        media_type: mediaType,
         media_id: movieId,
         favorite: next,
       })
@@ -95,7 +95,7 @@ const useFavoriteToggleState = () => {
           });
         });
     },
-    [authenticated, login, pathname, setFavorite, favoriteIds]
+    [authenticated, login, pathname, setFavorite, favoriteIds, mediaType]
   );
 
   return useMemo(
@@ -104,8 +104,8 @@ const useFavoriteToggleState = () => {
   );
 };
 
-export const FavoritesProvider = ({ children }) => {
-  const value = useFavoriteToggleState();
+export const FavoritesProvider = ({ children, mediaType = "movie" }) => {
+  const value = useFavoriteToggleState(mediaType);
   return (
     <FavoritesContext.Provider value={value}>
       {children}

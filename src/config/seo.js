@@ -32,6 +32,10 @@ export const fetchMovieSeoMeta = (id) => fetchJson(`movie/${id}`);
 
 export const fetchMovieImagesSeoMeta = (id) => fetchJson(`movie/${id}/images`);
 
+export const fetchTvSeoMeta = (id) => fetchJson(`tv/${id}`);
+
+export const fetchTvImagesSeoMeta = (id) => fetchJson(`tv/${id}/images`);
+
 export const fetchPersonSeoMeta = (id) => fetchJson(`person/${id}`);
 
 export const fetchGenreSeoMeta = async (id) => {
@@ -61,7 +65,7 @@ export const fetchSpecialCollectionSeoMeta = (page) => {
 
 export const fetchSearchSeoMeta = (term, page = 1) =>
   fetchJson(
-    `search/movie?query=${encodeURIComponent(
+    `search/multi?query=${encodeURIComponent(
       term || ""
     )}&include_adult=false&page=${page}`
   ).then(firstFeaturedImage);

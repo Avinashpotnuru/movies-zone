@@ -352,6 +352,23 @@ const Navbar = () => {
               active={path.startsWith("/special")}
             />
             <Link
+              href="/tv"
+              onClick={closeAll}
+              className={`group relative flex h-11 items-center gap-2 text-[13px] font-bold uppercase tracking-[0.14em] transition-colors duration-200 hover:text-[#51E5FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#51E5FF] ${
+                path.startsWith("/tv") ? "text-[#51E5FF]" : "text-white"
+              }`}
+            >
+              <span className="text-[10px] font-semibold text-[#51E5FF]/60 tabular-nums">
+                03
+              </span>
+              TV
+              <span
+                className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-[#51E5FF] transition-transform duration-300 ${
+                  path.startsWith("/tv") ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                }`}
+              />
+            </Link>
+            <Link
               href="/favorite"
               onClick={closeAll}
               className={`group relative flex h-11 items-center gap-2 text-[13px] font-bold uppercase tracking-[0.14em] transition-colors duration-200 hover:text-[#51E5FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#51E5FF] ${
@@ -359,7 +376,7 @@ const Navbar = () => {
               }`}
             >
               <span className="text-[10px] font-semibold text-[#51E5FF]/60 tabular-nums">
-                03
+                04
               </span>
               Favorites
               <span
@@ -376,7 +393,7 @@ const Navbar = () => {
               }`}
             >
               <span className="text-[10px] font-semibold text-[#51E5FF]/60 tabular-nums">
-                04
+                05
               </span>
               About
               <span
@@ -393,15 +410,15 @@ const Navbar = () => {
               onClick={openSearch}
               aria-label="Open search"
               aria-keyshortcuts="Meta+K Control+K"
-              className="group flex h-10 w-10 items-center justify-center border border-white/15 bg-white/[0.03] text-slate-300 transition-colors duration-200 hover:border-[#51E5FF]/60 hover:bg-[#51E5FF]/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#51E5FF] lg:h-11 lg:w-[180px] lg:justify-start lg:gap-2.5 lg:px-3 xl:w-[240px]"
+              className="group flex h-10 w-10 items-center justify-center border border-white/15 bg-white/[0.03] text-slate-300 transition-colors duration-200 hover:border-[#51E5FF]/60 hover:bg-[#51E5FF]/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#51E5FF] lg:h-11 lg:w-[200px] lg:justify-start lg:gap-2.5 lg:px-3 xl:w-[270px]"
             >
               <AiOutlineSearch
                 size={18}
                 aria-hidden="true"
                 className="shrink-0 text-[#51E5FF] transition-transform duration-200 group-hover:scale-110"
               />
-              <span className="hidden flex-1 text-left text-sm text-slate-400 lg:inline">
-                Search movies…
+              <span className="hidden min-w-0 flex-1 truncate text-left text-sm text-slate-400 lg:inline">
+                Search movies &amp; TV…
               </span>
               <kbd className="hidden border border-white/15 bg-[#04152d] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 xl:inline">
                 ⌘ K
@@ -510,13 +527,29 @@ const Navbar = () => {
                 className="flex h-12 w-full items-center gap-3 border border-white/15 bg-white/[0.04] px-4 text-left text-sm text-slate-400 transition-colors hover:border-[#51E5FF]/60 hover:bg-[#51E5FF]/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#51E5FF]"
               >
                 <AiOutlineSearch size={18} aria-hidden="true" className="shrink-0 text-[#51E5FF]" />
-                <span className="flex-1">Search movies…</span>
+                <span className="min-w-0 flex-1 truncate">Search movies &amp; TV…</span>
                 <kbd className="border border-white/15 bg-[#04152d] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
                   ⌘ K
                 </kbd>
               </button>
 
               <div className="mt-4 space-y-1">
+                <Link
+                  href="/tv"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigateAndClose("/tv");
+                  }}
+                  className="flex min-h-[44px] items-center justify-between border-b border-white/10 text-sm font-bold uppercase tracking-[0.14em] text-white transition-colors hover:text-[#51E5FF]"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="text-[10px] text-[#51E5FF]/60 tabular-nums">
+                      03
+                    </span>
+                    TV
+                  </span>
+                </Link>
+
                 <Link
                   href="/favorite"
                   onClick={(event) => {
@@ -530,7 +563,7 @@ const Navbar = () => {
                     Favorites
                   </span>
                   <span className="text-[10px] text-[#51E5FF]/60 tabular-nums">
-                    03
+                    04
                   </span>
                 </Link>
 
@@ -544,7 +577,7 @@ const Navbar = () => {
                 >
                   <span className="flex items-center gap-2">
                     <span className="text-[10px] text-[#51E5FF]/60 tabular-nums">
-                      04
+                      05
                     </span>
                     About &amp; FAQ
                   </span>

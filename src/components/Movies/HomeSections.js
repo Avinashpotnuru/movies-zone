@@ -61,14 +61,14 @@ const TrendingCard = ({ movie, rank }) => (
       <h3 className="line-clamp-2 text-base font-bold leading-snug text-white transition-colors group-hover:text-[#51E5FF]">
         {movie.title}
       </h3>
-      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#51E5FF] tabular-nums">
+      <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#51E5FF] tabular-nums">
         <AiFillStar size={13} aria-hidden="true" />
         {movie.vote_average?.toFixed(1)}
         <span className="ml-2 text-slate-400">
           {movie.release_date?.slice(0, 4) ?? "—"}
         </span>
       </p>
-      <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40 transition-colors group-hover:text-white">
+      <span className="mt-3 flex items-center justify-end gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40 transition-colors group-hover:text-white">
         View film
         <AiOutlineArrowRight size={13} aria-hidden="true" />
       </span>

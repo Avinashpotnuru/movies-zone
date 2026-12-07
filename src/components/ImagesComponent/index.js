@@ -1,7 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { AiOutlineArrowLeft } from "react-icons/ai";
+
+import SmartImage from "@/components/SmartImage";
 
 import ImageGallery from "./ImageGallery";
 import { imageUrl } from "./imageUrl";
@@ -21,15 +22,16 @@ const Stat = ({ value, label, accent }) => (
   </div>
 );
 
-const ImagesComponent = ({ id, meta, backdrops = [], posters = [] }) => {
+const ImagesComponent = ({ id, meta, backdrops = [], posters = [], mediaType = "movie" }) => {
   const title = meta?.title || "Movie gallery";
+  const detailsHref = `/${mediaType === "tv" ? "tv" : "movies"}/${id}`;
   const featured = backdrops[0]?.file_path || meta?.backdrop_path || "";
 
   return (
     <section className="bg-[#04152d] text-white">
       <div className="mx-auto max-w-[1400px] px-4 pb-20 pt-8 sm:px-8 lg:px-12">
         <Link
-          href={`/movies/${id}`}
+          href={detailsHref}
           className="inline-flex min-h-[44px] items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-slate-400 transition-colors hover:text-[#51E5FF]"
         >
           <AiOutlineArrowLeft size={14} aria-hidden="true" />
@@ -53,12 +55,13 @@ const ImagesComponent = ({ id, meta, backdrops = [], posters = [] }) => {
 
           {featured && (
             <div className="relative aspect-[16/10] overflow-hidden border border-white/10 bg-[#0a1b31] sm:aspect-[16/8]">
-              <Image
+              <SmartImage
                 src={imageUrl(featured, "w1280")}
                 alt={`${title} featured artwork`}
                 fill
                 sizes="(max-width: 1023px) 100vw, 42vw"
                 className="object-cover object-center"
+                label="Loading artwork"
                 priority
               />
               <span className="absolute bottom-3 left-3 border border-white/20 bg-[#04152d]/80 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#51E5FF] backdrop-blur-sm">

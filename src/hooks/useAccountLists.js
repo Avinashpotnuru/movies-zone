@@ -12,10 +12,10 @@ import {
   useSetWatchlistMutation,
 } from "@/store/api/accountApis";
 
-export const useWatchlistToggle = (id) => {
+export const useWatchlistToggle = (id, mediaType = "movie") => {
   const pathname = usePathname();
   const { authenticated, login } = useAuth();
-  const { data } = useGetWatchlistQuery(undefined, {
+  const { data } = useGetWatchlistQuery({ type: mediaType }, {
     skip: !authenticated,
   });
   const [setWatchlist] = useSetWatchlistMutation();
@@ -39,19 +39,19 @@ export const useWatchlistToggle = (id) => {
     if (!Number.isFinite(mediaId)) return;
 
     setWatchlist({
-      media_type: "movie",
+      media_type: mediaType,
       media_id: mediaId,
       watchlist: !saved,
     });
-  }, [authenticated, id, login, pathname, saved, setWatchlist]);
+  }, [authenticated, id, login, pathname, saved, setWatchlist, mediaType]);
 
   return { saved, toggleWatchlist, authenticated };
 };
 
-export const useMovieRating = (id) => {
+export const useMovieRating = (id, mediaType = "movie") => {
   const pathname = usePathname();
   const { authenticated, login } = useAuth();
-  const { data } = useGetRatingsQuery(undefined, {
+  const { data } = useGetRatingsQuery({ type: mediaType }, {
     skip: !authenticated,
   });
   const [rateMovie, { isLoading: isRating }] = useRateMovieMutation();
@@ -78,12 +78,12 @@ export const useMovieRating = (id) => {
       if (!Number.isFinite(mediaId) || !Number.isFinite(next)) return;
 
       if (next <= 0) {
-        removeRating({ media_type: "movie", media_id: mediaId });
+        removeRating({ media_type: mediaType, media_id: mediaId });
       } else {
-        rateMovie({ media_type: "movie", media_id: mediaId, value: next });
+        rateMovie({ media_type: mediaType, media_id: mediaId, value: next });
       }
     },
-    [authenticated, id, login, pathname, rateMovie, removeRating]
+    [authenticated, id, login, pathname, rateMovie, removeRating, mediaType]
   );
 
   return { rating, setRating, authenticated, isRating };

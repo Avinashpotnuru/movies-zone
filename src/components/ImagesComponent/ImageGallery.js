@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AiOutlineArrowLeft, AiOutlineArrowRight, AiOutlineClose } from "react-icons/ai";
+
+import SmartImage from "@/components/SmartImage";
 
 import { imageUrl } from "./imageUrl";
 
@@ -31,7 +32,7 @@ const GalleryTile = ({ item, index, type, onOpen }) => {
           : "col-span-1 aspect-[2/3] md:col-span-1"
       }`}
     >
-      <Image
+      <SmartImage
         src={imageUrl(item.file_path, isBackdrop ? "w780" : "w500")}
         alt=""
         fill
@@ -41,6 +42,8 @@ const GalleryTile = ({ item, index, type, onOpen }) => {
             : "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 20vw"
         }
         className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
+        compact
+        label="Loading frame"
       />
       <span className="absolute left-3 top-3 border border-white/20 bg-[#04152d]/80 px-2 py-1 text-[10px] font-bold tabular-nums text-[#51E5FF] backdrop-blur-sm">
         {String(index + 1).padStart(2, "0")}
@@ -122,13 +125,15 @@ const Lightbox = ({ items, index, title, onClose, onStep }) => {
         </button>
 
         <div className="relative flex h-full w-full items-center justify-center">
-          <Image
+          <SmartImage
             key={current.file_path}
             src={imageUrl(current.file_path, "original")}
             alt={`${title} ${isBackdrop ? "backdrop" : "poster"} ${index + 1}`}
             width={isBackdrop ? 1920 : 1000}
             height={isBackdrop ? 1080 : 1500}
-            className="max-h-[72vh] max-w-full object-contain"
+            className="block max-h-[72vh] max-w-full object-contain"
+            wrapperClassName="align-middle"
+            label="Loading full frame"
             priority
           />
         </div>

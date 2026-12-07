@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -15,6 +14,7 @@ import {
 } from "react-icons/ai";
 import { MdFavorite, MdFavoriteBorder } from "react-icons/md";
 
+import SmartImage from "@/components/SmartImage";
 import useDebounce from "@/hooks/useDebounce";
 import useFavoriteToggle from "@/hooks/useFavoriteToggle";
 import { imagePath } from "@/utilities";
@@ -56,8 +56,8 @@ const SearchForm = ({ value, onChange, onSubmit }) => (
       type="search"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      placeholder="Search by movie title (2+ characters)…"
-      aria-label="Search movies"
+      placeholder="Search by movie or TV title (2+ characters)…"
+      aria-label="Search movies and TV"
       className="min-w-0 flex-1 bg-transparent px-3 py-3.5 text-sm text-white outline-none placeholder:text-slate-600"
     />
     <button
@@ -103,8 +103,9 @@ const FavoriteButton = ({ movieId, className = "" }) => {
 };
 
 const SearchResultCard = ({ movie, index }) => {
-  const title = movie.title?.trim() || "Untitled";
-  const href = movie.id ? `/movies/${movie.id}` : null;
+  const isTv = movie.media_type === "tv";
+  const title = movie.title?.trim() || movie.name?.trim() || "Untitled";
+  const href = movie.id ? `/${isTv ? "tv" : "movies"}/${movie.id}` : null;
   const Wrapper = href ? Link : "div";
   const wrapperProps = href ? { href } : {};
   const poster = movie.poster_path
@@ -115,12 +116,14 @@ const SearchResultCard = ({ movie, index }) => {
     <div className="group relative border border-white/10 bg-[#0a1b31] transition duration-300 hover:-translate-y-0.5 hover:border-[#51E5FF]/60">
       <Wrapper {...wrapperProps} className="block">
         <div className="relative aspect-[2/3] overflow-hidden bg-[#04152d]">
-          <Image
+          <SmartImage
             src={poster}
             alt={title === "Untitled" ? "" : `${title} poster`}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
             className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+            compact
+            label="Loading poster"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#04152d] via-transparent to-transparent opacity-90" />
           <span className="absolute left-3 top-3 border border-white/20 bg-[#04152d]/85 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.16em] text-[#51E5FF] tabular-nums">
@@ -133,7 +136,7 @@ const SearchResultCard = ({ movie, index }) => {
           </h3>
           <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
             <span className="text-slate-500 tabular-nums">
-              {getYear(movie.release_date)}
+              {getYear(movie.release_date || movie.first_air_date)}
             </span>
             <span className="inline-flex items-center gap-1 font-bold text-[#51E5FF] tabular-nums">
               <AiFillStar size={12} aria-hidden="true" />
@@ -142,14 +145,21 @@ const SearchResultCard = ({ movie, index }) => {
           </div>
         </div>
       </Wrapper>
-      <FavoriteButton movieId={movie.id} className="absolute right-3 top-3" />
+      {isTv ? (
+        <span className="absolute right-3 top-3 border border-white/20 bg-[#04152d]/90 px-1.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#51E5FF]">
+          TV
+        </span>
+      ) : (
+        <FavoriteButton movieId={movie.id} className="absolute right-3 top-3" />
+      )}
     </div>
   );
 };
 
 const SearchResultRow = ({ movie, index }) => {
-  const title = movie.title?.trim() || "Untitled";
-  const href = movie.id ? `/movies/${movie.id}` : null;
+  const isTv = movie.media_type === "tv";
+  const title = movie.title?.trim() || movie.name?.trim() || "Untitled";
+  const href = movie.id ? `/${isTv ? "tv" : "movies"}/${movie.id}` : null;
   const Wrapper = href ? Link : "div";
   const wrapperProps = href ? { href } : {};
   const poster = movie.poster_path
@@ -166,12 +176,14 @@ const SearchResultRow = ({ movie, index }) => {
           {pad(index + 1)}
         </span>
         <div className="relative h-24 w-16 shrink-0 overflow-hidden bg-[#04152d]">
-          <Image
+          <SmartImage
             src={poster}
             alt=""
             fill
             sizes="64px"
             className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            compact
+            label="Loading poster"
           />
         </div>
         <div className="min-w-0 flex-1">
@@ -182,10 +194,15 @@ const SearchResultRow = ({ movie, index }) => {
             {movie.overview || "No synopsis has been added for this title."}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-            <span className="tabular-nums">{getYear(movie.release_date)}</span>
+            <span className="tabular-nums">
+              {getYear(movie.release_date || movie.first_air_date)}
+            </span>
             <span className="inline-flex items-center gap-1 text-[#51E5FF] tabular-nums">
               <AiFillStar size={11} aria-hidden="true" />
               {getRating(movie.vote_average)}
+            </span>
+            <span className="border border-white/15 px-1.5 py-0.5 text-[9px] tracking-[0.16em] text-slate-400">
+              {isTv ? "TV" : "Movie"}
             </span>
           </div>
         </div>
@@ -195,7 +212,9 @@ const SearchResultRow = ({ movie, index }) => {
           className="hidden shrink-0 text-[#51E5FF] opacity-0 transition-opacity group-hover:opacity-100 sm:block"
         />
       </Wrapper>
-      <FavoriteButton movieId={movie.id} className="absolute right-3 top-3" />
+      {!isTv && (
+        <FavoriteButton movieId={movie.id} className="absolute right-3 top-3" />
+      )}
     </div>
   );
 };
@@ -266,7 +285,11 @@ const MoviesSearch = ({
   const sortedMovies = useMemo(() => {
     const unique = movies.filter(
       (movie, index, list) =>
-        movie?.id && list.findIndex((item) => item?.id === movie.id) === index
+        movie?.id &&
+        list.findIndex(
+          (item) =>
+            item?.id === movie.id && item?.media_type === movie.media_type
+        ) === index
     );
 
     if (sortBy === "rating") {
@@ -276,12 +299,14 @@ const MoviesSearch = ({
     }
     if (sortBy === "newest") {
       return [...unique].sort((a, b) =>
-        (b.release_date || "").localeCompare(a.release_date || "")
+        (b.release_date || b.first_air_date || "").localeCompare(
+          a.release_date || a.first_air_date || ""
+        )
       );
     }
     if (sortBy === "title") {
       return [...unique].sort((a, b) =>
-        (a.title || "").localeCompare(b.title || "")
+        (a.title || a.name || "").localeCompare(b.title || b.name || "")
       );
     }
     return unique;
@@ -335,6 +360,13 @@ const MoviesSearch = ({
               className="inline-flex min-h-[46px] items-center gap-2 bg-[#51E5FF] px-6 text-sm font-bold text-[#04152d] transition-colors hover:bg-white"
             >
               Browse all movies
+              <AiOutlineArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/tv"
+              className="inline-flex min-h-[46px] items-center gap-2 border border-white/20 px-6 text-sm font-bold text-white transition-colors hover:border-[#51E5FF]/70 hover:text-[#51E5FF]"
+            >
+              Browse TV
               <AiOutlineArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link

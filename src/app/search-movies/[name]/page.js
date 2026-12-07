@@ -25,7 +25,7 @@ const getDescription = (term, meta) =>
             ? `${meta.totalResults.toLocaleString()} titles matched for “${term}”. `
             : ""
         }Browse search results for “${term}” on Movies-Zone.`
-      : "Search the Movies-Zone archive by movie title."
+      : "Search the Movies-Zone archive by movie or TV title."
   );
 
 export async function generateMetadata({ params, searchParams }) {
@@ -37,7 +37,7 @@ export async function generateMetadata({ params, searchParams }) {
   return createMetadata({
     title: term
       ? `Search: ${term}${page > 1 ? ` — Page ${page}` : ""}`
-      : "Search movies",
+      : "Search movies & TV",
     description: getDescription(term, meta),
     path: searchPath,
     image: meta?.image || "/backgroundImage.jpg",
@@ -56,7 +56,7 @@ export default async function SearchMoviesPage({ params, searchParams }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: term ? `Search results for ${term}` : "Search movies",
+    name: term ? `Search results for ${term}` : "Search movies & TV",
     description,
     url: absoluteUrl(searchPath),
     numberOfItems: meta?.totalResults || 0,
