@@ -111,12 +111,12 @@ const CreditCard = ({ credit }) => {
   const className =
     "group block border border-white/10 bg-[#0a1b31] transition-colors duration-300 hover:border-[#51E5FF]/50";
 
-  return isMovie ? (
-    <Link href={`/movies/${credit.id}`} className={className}>
+  const href = isMovie ? `/movies/${credit.id}` : `/tv/${credit.id}`;
+
+  return (
+    <Link href={href} className={className}>
       {content}
     </Link>
-  ) : (
-    <div className={className}>{content}</div>
   );
 };
 
@@ -360,21 +360,14 @@ const CastDetails = ({ id }) => {
                 const className =
                   "group relative block aspect-[16/10] overflow-hidden border border-white/10 bg-[#04152d] transition-colors duration-300 hover:border-[#51E5FF]/50";
 
-                return isMovie ? (
+                return (
                   <Link
                     key={`known-${credit.media_type}-${credit.id}`}
-                    href={`/movies/${credit.id}`}
+                    href={isMovie ? `/movies/${credit.id}` : `/tv/${credit.id}`}
                     className={className}
                   >
                     {card}
                   </Link>
-                ) : (
-                  <div
-                    key={`known-${credit.media_type}-${credit.id}`}
-                    className={className}
-                  >
-                    {card}
-                  </div>
                 );
               })}
             </div>
@@ -598,21 +591,14 @@ const CastDetails = ({ id }) => {
                 const className =
                   "group flex items-center gap-3 border border-white/10 bg-[#04152d] p-3 transition-colors duration-300 hover:border-[#51E5FF]/50";
 
-                return isMovie ? (
+                return (
                   <Link
                     key={`crew-${credit.media_type}-${credit.id}-${credit.job}`}
-                    href={`/movies/${credit.id}`}
+                    href={isMovie ? `/movies/${credit.id}` : `/tv/${credit.id}`}
                     className={className}
                   >
                     {content}
                   </Link>
-                ) : (
-                  <div
-                    key={`crew-${credit.media_type}-${credit.id}-${credit.job}`}
-                    className={className}
-                  >
-                    {content}
-                  </div>
                 );
               })}
             </div>
